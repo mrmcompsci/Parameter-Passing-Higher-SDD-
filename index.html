@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parameter Passing Practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, clear classroom tool — calm, encouraging, exact.
+   IDEA: a marked-up code listing, the way a teacher annotates a program on the board.
+   PICTURE: the call line linked by arrows to the def line; then the live, clickable code panel.
+   COLOUR and TYPE: St Margaret's maroon #630935 and silver; teal = formal, amber = actual. Atkinson Hyperlegible + JetBrains Mono.
+   LAYOUT: maroon header band with the key, level cards, then one question card at a time. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f5f6,#160c11);--card:light-dark(#fff,#21141b);--ink:light-dark(#1d1418,#f2ecef);--mute:light-dark(#5d5258,#b9adb3);
+--line:light-dark(#d1d2d4,#3d2a34);--maroon:#630935;--maroonInk:light-dark(#630935,#e7a3c2);
+--code:light-dark(#f2f2f2,#2a1b23);--f:light-dark(#0f4761,#8fd0ee);--fBg:light-dark(#dcebf3,#123446);
+--a:light-dark(#9a4a00,#ffc27a);--aBg:light-dark(#fdebd6,#45300f);
+--ok:light-dark(#2e7d32,#86d68a);--okBg:light-dark(#e3f2e4,#163a1a);--bad:light-dark(#b3261e,#ff9a92);--badBg:light-dark(#fbe3e1,#4a1714);
+--note:light-dark(#4b5b6b,#b7c6d4);--noteBg:light-dark(#e8edf2,#26313b);--kw:light-dark(#002060,#9db8ff);--str:light-dark(#7a3b00,#f3b77c);--cm:light-dark(#2e7d32,#86d68a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",Arial,sans-serif;overflow-x:clip}
+code,pre,.mono{font-family:"JetBrains Mono",Consolas,monospace}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1040px;margin:0 auto}
+header{background:var(--maroon);color:#fff}
+header h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 8px;text-wrap:balance}
+header p{margin:0;max-width:60ch;color:#f1dde6}
+.key{margin-top:28px;background:#fff;color:#1d1418;border-radius:14px;padding:20px clamp(14px,3vw,28px);display:grid;gap:18px;grid-template-columns:minmax(0,auto) minmax(0,1fr);align-items:center;box-shadow:0 10px 0 #4a0627}
+.diag{display:grid;grid-template-columns:repeat(5,auto);justify-content:start;column-gap:0;row-gap:2px;font:600 clamp(14px,2.4vw,20px)/1.3 "JetBrains Mono",monospace;overflow-x:auto}
+.diag span{white-space:pre;padding:2px 0}
+.diag .ch{border-radius:6px;padding:2px 8px;text-align:center}
+.ch.a{background:#fdebd6;color:#9a4a00}.ch.f{background:#dcebf3;color:#0f4761}
+.diag .arr{text-align:center;color:#630935;font-size:1.2em;line-height:1}
+.legend{display:grid;gap:10px;font-size:16px}
+.legend b{display:inline-block;border-radius:6px;padding:0 8px;margin-right:6px}
+.legend .la{background:#fdebd6;color:#9a4a00}.legend .lf{background:#dcebf3;color:#0f4761}
+h2{font-size:28px;line-height:1.1;margin:0 0 14px}
+.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.lv{all:unset;box-sizing:border-box;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:grid;gap:6px;min-height:44px}
+.lv:hover{border-color:var(--maroonInk)}.lv:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--maroonInk);outline-offset:2px}
+.lv .n{font-weight:700;color:var(--maroonInk);font-size:15px}.lv .t{font-weight:700;font-size:19px;line-height:1.2}.lv .d{color:var(--mute);font-size:15px}
+.meter{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:6px}.meter i{display:block;height:100%;background:var(--ok)}
+.lv .best{font-size:14px;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,3vw,28px)}
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center;margin-bottom:14px;color:var(--mute);font-size:15px}
+.ctx{font-weight:700;color:var(--maroonInk)}
+.prompt{font-size:20px;font-weight:700;line-height:1.35;margin:0 0 14px}
+pre.src{background:var(--code);border-radius:10px;padding:16px;margin:0 0 16px;font-size:15px;line-height:1.75;overflow-x:auto;border-left:5px solid var(--maroon)}
+.kw{color:var(--kw);font-weight:600}.st{color:var(--str)}.cm{color:var(--cm)}
+.tk{all:unset;cursor:pointer;border-radius:5px;padding:1px 2px;margin:0 -2px;border-bottom:2px dotted color-mix(in srgb,var(--ink) 35%,transparent)}
+.tk:hover{background:color-mix(in srgb,var(--maroonInk) 14%,transparent)}
+.tk:focus-visible{outline:2px solid var(--maroonInk)}
+.tk.sel{background:var(--maroon);color:#fff;border-bottom-color:transparent}
+.tk.good{background:var(--okBg);color:var(--ok);outline:2px solid var(--ok);border-bottom-color:transparent}
+.tk.miss{outline:2px dashed var(--ok);border-bottom-color:transparent}
+.tk.wrong{background:var(--badBg);color:var(--bad);outline:2px solid var(--bad);border-bottom-color:transparent;text-decoration:line-through}
+.tk.neutral{background:var(--noteBg);color:var(--note);outline:2px solid var(--note)}
+.done .tk{cursor:default}
+.opts{display:grid;gap:10px;margin-bottom:16px}
+.opt{all:unset;box-sizing:border-box;cursor:pointer;border:2px solid var(--line);border-radius:10px;padding:10px 14px;min-height:48px;display:flex;align-items:center;gap:12px;background:var(--card)}
+.opt:hover{border-color:var(--maroonInk)}
+.opt .l{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--code);font-weight:700;font-size:14px}
+.opt.right{border-color:var(--ok);background:var(--okBg)}.opt.picked.wrongo{border-color:var(--bad);background:var(--badBg)}
+.opt[disabled]{cursor:default}
+p code,li code,.opt code,.fb code{background:var(--code);padding:0 5px;border-radius:4px;font-size:.92em}
+.fb{border-radius:10px;padding:14px 16px;margin-bottom:16px}
+.fb.ok{background:var(--okBg)}.fb.no{background:var(--badBg)}
+.fb h3{margin:0 0 6px;font-size:18px}.fb.ok h3{color:var(--ok)}.fb.no h3{color:var(--bad)}
+.fb ul{margin:6px 0 8px;padding-left:20px}.fb p{margin:6px 0 0}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;background:var(--maroon);color:#fff;font-weight:700;border-radius:10px;padding:0 20px;min-height:46px;display:inline-flex;align-items:center}
+.btn.ghost{background:transparent;color:var(--maroonInk);border:2px solid var(--maroonInk)}
+.btn[aria-disabled=true]{opacity:.45;cursor:not-allowed}
+.hint{color:var(--mute);font-size:15px;margin:-6px 0 14px}
+.big{font-size:clamp(44px,8vw,72px);font-weight:700;line-height:1;color:var(--maroonInk)}
+table{border-collapse:collapse;width:100%;margin:12px 0 18px}
+th{background:#1f3864;color:#fff;text-align:left;padding:8px 10px}
+td{border-bottom:1px solid var(--line);padding:8px 10px}td.r,th.r{text-align:right;white-space:nowrap}
+input[type=text]{font:inherit;font-size:16px;padding:10px 12px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:min(100%,320px);min-height:46px}
+footer{color:var(--mute);font-size:14px;text-align:center;padding:24px 16px 40px}
+@media(max-width:700px){.key{grid-template-columns:minmax(0,1fr)}pre.src{font-size:13.5px}}
+@media(prefers-reduced-motion:no-preference){.card{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Parameter passing practice</h1>
+  <p>Higher Computing Science · St Margaret's High School. Work through the levels, get instant feedback, and see how data travels into and out of sub-programs.</p>
+  <div class="key" aria-label="Key: actual parameters in the call are copied into formal parameters in the definition, by position">
+    <div class="diag">
+      <span>bill = calcTotal(</span><span class="ch a">price</span><span>, </span><span class="ch a">qty</span><span>)</span>
+      <span></span><span class="arr">↓</span><span></span><span class="arr">↓</span><span></span>
+      <span>def calcTotal(</span><span class="ch f">cost</span><span>, </span><span class="ch f">amount</span><span>):</span>
+    </div>
+    <div class="legend">
+      <div><b class="la">actual</b>in the <strong>call</strong>. The values sent in.</div>
+      <div><b class="lf">formal</b>in the <strong>def line</strong>. They receive the values.</div>
+      <div>They're matched by <strong>position</strong>, not by name.</div>
+    </div>
+  </div>
+</div></header>
+
+<main class="band"><div class="wrap" id="app"></div></main>
+<footer>Contexts: cinema, gym, footballers and makeup, from the Higher SDD workbook. Progress is saved in this browser only.</footer>
+
+<script>
+{
+const LEVELS=[
+{name:"Spot them",blurb:"Click the formal or the actual parameters.",qs:[
+{type:"click",target:"f",ctx:"Cinema",prompt:"Click every <b>formal</b> parameter.",code:`def calcTicketCost({f:age}, {f:numTickets}):
+    if age < 16:
+        cost = numTickets * 6.50
+    else:
+        cost = numTickets * 9.00
+    return cost
+
+ticketAge = int(input("Age: "))
+tickets = int(input("Number of tickets: "))
+{r:total} = {n:calcTicketCost}({a:ticketAge}, {a:tickets})`,explain:"The formal parameters are the variables in brackets on the <code>def</code> line: <code>age</code> and <code>numTickets</code>. They receive copies of the values sent in by the call."},
+{type:"click",target:"a",ctx:"Gym",prompt:"Click every <b>actual</b> parameter.",code:`def calcMembership({f:months}, {f:isStudent}):
+    fee = 30
+    if isStudent == True:
+        fee = 20
+    return months * fee
+
+contractLength = int(input("Months: "))
+student = input("Student? (y/n) ") == "y"
+{r:price} = {n:calcMembership}({a:contractLength}, {a:student})
+print("Total: £" + str(price))`,explain:"The actual parameters are the values in brackets where the sub-program is <b>called</b>: <code>contractLength</code> and <code>student</code>."},
+{type:"click",target:"f",ctx:"Gym",prompt:"Click every <b>formal</b> parameter. Watch out for the local variable.",code:`def showBMI({f:weight}, {f:height}):
+    bmi = weight / (height * height)
+    print("Your BMI is", round(bmi, 1))
+
+memberWeight = float(input("Weight (kg): "))
+memberHeight = float(input("Height (m): "))
+{n:showBMI}({a:memberWeight}, {a:memberHeight})`,explain:"<code>weight</code> and <code>height</code> are formal parameters. <code>bmi</code> is a <b>local variable</b>: it's created inside the sub-program, but it isn't in the brackets on the def line, so it isn't a parameter."},
+{type:"click",target:"a",ctx:"Makeup",prompt:"Click every <b>actual</b> parameter.",code:`def displayProduct({f:name}, {f:price}):
+    print(name + " costs £" + str(price))
+
+productName = input("Product: ")
+productPrice = float(input("Price: "))
+{n:displayProduct}({a:productName}, {a:productPrice})`,explain:"<code>productName</code> and <code>productPrice</code> are in the call, so they're the actual parameters. <code>displayProduct</code> is a procedure: it doesn't return anything, it just uses the data."},
+{type:"click",target:"a",ctx:"Cinema",prompt:"This sub-program is called <b>twice</b>. Click every <b>actual</b> parameter.",code:`def calcTicketCost({f:age}, {f:numTickets}):
+    if age < 16:
+        return numTickets * 6.50
+    else:
+        return numTickets * 9.00
+
+adultAge = 34
+childAge = 9
+{r:adultCost} = {n:calcTicketCost}({a:adultAge}, {a:2})
+{r:childCost} = {n:calcTicketCost}({a:childAge}, {a:3})`,explain:"There are four actual parameters: <code>adultAge</code>, <code>2</code>, <code>childAge</code> and <code>3</code>. An actual parameter doesn't have to be a variable. A literal value like <code>2</code> works too."},
+{type:"click",target:"f",ctx:"Footballers",prompt:"Click every <b>formal</b> parameter.",code:`def findAverage({f:goals}, {f:games}):
+    average = goals / games
+    return average
+
+seasonGoals = 21
+seasonGames = 35
+{r:avg} = {n:findAverage}({a:seasonGoals}, {a:seasonGames})
+print("Goals per game:", round(avg, 2))`,explain:"<code>goals</code> and <code>games</code> are on the def line. <code>average</code> is local and <code>avg</code> receives the returned value. Neither one is a parameter."},
+{type:"click",target:"a",ctx:"Makeup",prompt:"Click every <b>actual</b> parameter.",code:`def calcSalePrice({f:price}, {f:percentOff}):
+    return price - price * percentOff / 100
+
+lipstick = 18.00
+{r:salePrice} = {n:calcSalePrice}({a:lipstick}, {a:25})
+print("Sale price: £" + str(salePrice))`,explain:"<code>lipstick</code> and <code>25</code> are the actual parameters. <code>salePrice</code> is on the left of the <code>=</code>. It catches the value that comes back, so it isn't a parameter."}
+]},
+{name:"Different names, same data",blurb:"Match actual to formal by position.",qs:[
+{type:"mcq",ctx:"Cinema",prompt:"When <code>calcTotal</code> is called, which formal parameter receives the value of <code>qty</code>?",code:`def calcTotal(cost, amount):
+    total = cost * amount
+    return total
+
+price = 9.00
+qty = 3
+bill = calcTotal(price, qty)`,opts:[
+["<code>amount</code>",1,"Correct. <code>qty</code> is second in the call, so its value goes into the second formal parameter."],
+["<code>qty</code>",0,"There's no variable called <code>qty</code> inside <code>calcTotal</code>. The value is copied into whichever formal parameter is in the <b>same position</b>."],
+["<code>cost</code>",0,"<code>cost</code> is first on the def line, so it receives the first actual parameter, <code>price</code>."],
+["<code>total</code>",0,"<code>total</code> is a local variable created inside the sub-program. It isn't a parameter at all."]],
+explain:"Position 1 → position 1, position 2 → position 2. The names don't matter."},
+{type:"mcq",ctx:"Cinema",prompt:"In the program above, the actual and formal parameters all have different names. Do they need to match?",code:`def calcTotal(cost, amount):
+    total = cost * amount
+    return total
+
+price = 9.00
+qty = 3
+bill = calcTotal(price, qty)`,opts:[
+["No. Values are matched by position, so the names can be different.",1,"Correct. That's why one sub-program can be called with lots of different variables."],
+["Yes. Otherwise Python gives an error.",0,"This program runs without errors and gives <code>27.0</code>, even though none of the names match."],
+["Yes. Otherwise the formal parameters are set to 0.",0,"Formal parameters get the value in the matching position, whatever it's called."],
+["Only when the values are numbers.",0,"Strings, Booleans and arrays all work the same way: they're matched by position."]],
+explain:"Giving them different names is often clearer, because it shows the sub-program can work with any data."},
+{type:"click",target:"a",match:["contractLength"],ctx:"Gym",prompt:"Click the actual parameter whose value ends up in the formal parameter <code>months</code>.",code:`def calcMembership({f:months}, {f:monthlyFee}):
+    return months * monthlyFee
+
+fee = 25
+contractLength = 12
+{r:total} = {n:calcMembership}({a:contractLength}, {a:fee})`,explain:"<code>months</code> is first on the def line, so it receives the first actual parameter, <code>contractLength</code> (12)."},
+{type:"mcq",ctx:"Footballers",prompt:"While <code>countGoals</code> is running, what value does <code>target</code> hold?",code:`def countGoals(scores, target):
+    count = 0
+    for s in scores:
+        if s == target:
+            count = count + 1
+    return count
+
+goals = [0, 3, 1, 3, 2]
+hatTricks = countGoals(goals, 3)`,opts:[
+["<code>3</code>",1,"Correct. The literal <code>3</code> is the second actual parameter, so it's copied into <code>target</code>."],
+["<code>[0, 3, 1, 3, 2]</code>",0,"That's the first actual parameter, so it goes into <code>scores</code>."],
+["Nothing. <code>target</code> isn't declared anywhere.",0,"A formal parameter <b>is</b> a declaration. Listing it on the def line creates the variable."],
+["<code>2</code>",0,"2 is what <code>count</code> ends up as, and that's the value returned into <code>hatTricks</code>."]],
+explain:"Formal parameters are created when the sub-program is called, and they start off holding the actual parameter values."},
+{type:"mcq",ctx:"Makeup",prompt:"Which line correctly calls <code>displayProduct(name, price)</code> with the product's name and price?",code:`def displayProduct(name, price):
+    print(name + " costs £" + str(price))
+
+productName = "Mascara"
+productPrice = 12.50`,opts:[
+["<code>displayProduct(productName, productPrice)</code>",1,"Correct. The name goes first and the price second, matching the def line."],
+["<code>displayProduct(productPrice, productName)</code>",0,"The order is wrong. <code>name</code> would get 12.50 and <code>price</code> would get \"Mascara\"."],
+["<code>displayProduct()</code>",0,"No actual parameters are sent, so Python raises an execution error (missing arguments)."],
+["<code>def displayProduct(productName, productPrice)</code>",0,"That's a definition, not a call. It would make a new sub-program instead."]],
+explain:"A call needs one actual parameter for every formal parameter, in the same order."},
+{type:"click",target:"f",match:["goals"],ctx:"Footballers",prompt:"Click the formal parameter that receives the value of <code>goalsScored</code>.",code:`def describePlayer({f:playerName}, {f:goals}):
+    print(playerName + " has " + str(goals) + " goals")
+
+name = "Kerr"
+goalsScored = 14
+{n:describePlayer}({a:name}, {a:goalsScored})`,explain:"<code>goalsScored</code> is second in the call, so it goes into the second formal parameter, <code>goals</code>."}
+]},
+{name:"Same names, different variables",blurb:"Two variables can share a name.",qs:[
+{type:"mcq",ctx:"Makeup",prompt:"What is printed?",code:`def addVAT(price):
+    price = price * 1.2
+    return price
+
+price = 10
+newPrice = addVAT(price)
+print(price, newPrice)`,opts:[
+["<code>10 12.0</code>",1,"Correct. The formal parameter <code>price</code> is a separate, local copy. Changing it doesn't change the main program's <code>price</code>."],
+["<code>12.0 12.0</code>",0,"Sharing a name doesn't make them the same variable. The <code>price</code> inside <code>addVAT</code> is local."],
+["<code>10 10</code>",0,"The sub-program <b>does</b> return the new value (12.0), and it's stored in <code>newPrice</code>."],
+["An error, because <code>price</code> is used twice.",0,"This is allowed. Each sub-program has its own scope."]],
+explain:"The main program's <code>price</code> and the formal parameter <code>price</code> are two different variables. They just have the same name."},
+{type:"mcq",ctx:"Gym",prompt:"What is printed?",code:`def addVisit(visits):
+    visits = visits + 1
+
+visits = 5
+addVisit(visits)
+print(visits)`,opts:[
+["<code>5</code>",1,"Correct. The formal parameter <code>visits</code> became 6, but it's local. Nothing is returned, so the 6 is lost when the sub-program ends."],
+["<code>6</code>",0,"The <code>visits</code> that changed is the local one inside <code>addVisit</code>. It's lost when the sub-program ends, because nothing is returned."],
+["<code>1</code>",0,"The formal parameter starts with a copy of 5, not 0."],
+["An error",0,"It runs fine. It just doesn't do what the programmer wanted, so it's a logic error."]],
+explain:"If the main program needs the new value, the sub-program has to <b>return</b> it."},
+{type:"mcq",ctx:"Gym",prompt:"How should the program above be fixed so that 6 is printed?",code:`def addVisit(visits):
+    visits = visits + 1
+
+visits = 5
+addVisit(visits)
+print(visits)`,opts:[
+["Add <code>return visits</code> to the sub-program and change the call to <code>visits = addVisit(visits)</code>",1,"Correct. The data goes in as a parameter, comes back with <code>return</code>, and is stored by the main program."],
+["Rename the formal parameter to <code>v</code>",0,"Renaming it changes nothing. It's still a local copy, and nothing is sent back."],
+["Change the call to <code>addVisit(visits + 1)</code>",0,"That sends 6 in, but the main program's <code>visits</code> is still never updated."],
+["Use <code>global visits</code> inside the sub-program",0,"That would work, but it's exactly what parameter passing is meant to avoid. Global variables make modular programs harder to test and reuse."]],
+explain:"Parameters in, return value out: that's the data flow you need to show at Higher."},
+{type:"mcq",ctx:"Gym",prompt:"While <code>addVisit</code> is running, how many separate variables called <code>visits</code> exist?",code:`def addVisit(visits):
+    visits = visits + 1
+    return visits
+
+visits = 5
+visits = addVisit(visits)`,opts:[
+["2",1,"Correct. One belongs to the main program and one is the formal parameter, which is local to <code>addVisit</code>."],
+["1",0,"The formal parameter is a new variable in the sub-program's own scope, even though it has the same name."],
+["3",0,"There are only two scopes here: the main program and <code>addVisit</code>."],
+["0. It only exists once the call finishes.",0,"The formal parameter exists for the whole time the sub-program runs. It's the one that goes out of scope when the call ends."]],
+explain:"When the sub-program ends, its formal parameters and local variables go out of scope."},
+{type:"mcq",ctx:"Gym",prompt:"What is printed?",code:`def calcBMI(weight, height):
+    bmi = weight / (height * height)
+    return bmi
+
+bmi = 0
+result = calcBMI(80, 2)
+print(bmi, result)`,opts:[
+["<code>0 20.0</code>",1,"Correct. The <code>bmi</code> inside <code>calcBMI</code> is local. Its value comes back through <code>return</code> into <code>result</code>, and the main program's <code>bmi</code> stays 0."],
+["<code>20.0 20.0</code>",0,"The local <code>bmi</code> is a different variable from the main program's <code>bmi</code>."],
+["<code>0 0</code>",0,"<code>calcBMI</code> does return a value: 80 / 4 = 20.0."],
+["An error",0,"Using the same name in different scopes is allowed."]],
+explain:"Local variables can share names with variables in the main program without clashing. That's one of the big benefits of modularity."}
+]},
+{name:"Order matters",blurb:"Swap the actual parameters and see what happens.",qs:[
+{type:"mcq",ctx:"Cinema",prompt:"A 30-year-old buys 2 tickets. What is printed?",code:`def calcTicketCost(age, numTickets):
+    if age < 16:
+        return numTickets * 6
+    else:
+        return numTickets * 9
+
+cost = calcTicketCost(2, 30)
+print(cost)`,opts:[
+["<code>180</code>",1,"Correct, though it's the wrong answer for the customer. <code>age</code> gets 2 and <code>numTickets</code> gets 30, so the program charges for thirty child tickets."],
+["<code>18</code>",0,"That's what the programmer wanted, but the actual parameters are in the wrong order."],
+["<code>60</code>",0,"60 would be 30 × 2. Check which branch runs when <code>age</code> is 2."],
+["An error",0,"Both values are integers, so Python runs it without complaint."]],
+explain:"Python can't tell the values have been swapped. Only the position counts."},
+{type:"mcq",ctx:"Cinema",prompt:"Swapping the actual parameters in <code>calcTicketCost(2, 30)</code> causes what type of error?",code:`cost = calcTicketCost(2, 30)   # should be (30, 2)`,opts:[
+["Logic error",1,"Correct. The program runs, but it gives the wrong result."],
+["Syntax error",0,"The line follows Python's rules perfectly, so it isn't a syntax error."],
+["Execution error",0,"Nothing crashes while it runs. It just calculates the wrong value."],
+["No error. The answer is still correct.",0,"It gives 180 instead of 18."]],
+explain:"You'd catch this with a test table: expected output 18, actual output 180."},
+{type:"mcq",ctx:"Footballers",prompt:"What happens when this runs?",code:`def describePlayer(name, goals):
+    print(name + " scored " + str(goals))
+
+describePlayer(12, "Kerr")`,opts:[
+["An execution error: Python can't join a number to a string",1,"Correct. <code>name</code> gets 12, and <code>12 + \" scored \"</code> raises a TypeError while the program runs."],
+["<code>Kerr scored 12</code>",0,"Python doesn't rearrange the values to fit. <code>name</code> gets 12."],
+["<code>12 scored Kerr</code>",0,"That's close, but <code>name</code> is the integer 12, and <code>+</code> can't join an integer to a string."],
+["A syntax error",0,"The code is written correctly. The problem only shows up when that line runs."]],
+explain:"Sometimes swapped parameters give a wrong answer (a logic error) and sometimes a crash (an execution error). It depends on the data types."},
+{type:"mcq",ctx:"Makeup",prompt:"A £50 palette has 10% off. Which call gives the correct sale price?",code:`def calcSalePrice(price, percentOff):
+    return price - price * percentOff / 100`,opts:[
+["<code>calcSalePrice(50, 10)</code>",1,"Correct. The price goes into <code>price</code> and the percentage into <code>percentOff</code>, giving 45.0."],
+["<code>calcSalePrice(10, 50)</code>",0,"This takes 50% off £10 and returns 5.0."],
+["<code>calcSalePrice(50)</code>",0,"<code>percentOff</code> doesn't get a value, so Python raises an execution error (missing argument)."],
+["<code>calcSalePrice(\"50\", \"10\")</code>",0,"These are strings, so the arithmetic fails with an execution error."]],
+explain:"Read the def line first, then write the actual parameters in the same order and with the same data types."},
+{type:"mcq",ctx:"Gym",prompt:"A member signs up for 12 months at £25 a month. Is this call correct?",code:`def calcMembership(months, monthlyFee):
+    return months * monthlyFee
+
+total = calcMembership(25, 12)`,opts:[
+["The total is right, but only by luck. <code>months</code> holds 25.",1,"Correct. 25 × 12 = 12 × 25, so the answer is right, but the data has gone into the wrong parameters. Change the calculation and the bug would show."],
+["Yes, it's completely correct.",0,"Check which formal parameter receives 25."],
+["No, the total is wrong.",0,"Multiplication gives the same answer in either order, so the total happens to be right."],
+["It causes an error.",0,"Both values are integers, so it runs fine."]],
+explain:"Even when the output looks right, check the parameters are in the right order. Testing alone can miss this."}
+]},
+{name:"Trace the data flow",blurb:"Follow values in, through and back out.",qs:[
+{type:"mcq",ctx:"Footballers",prompt:"Which variable in the main program receives the returned value?",code:`def calcAverage(total, count):
+    average = total / count
+    return average
+
+goals = 18
+games = 6
+avg = calcAverage(goals, games)`,opts:[
+["<code>avg</code>",1,"Correct. The value of <code>average</code> is returned and assigned to <code>avg</code>."],
+["<code>average</code>",0,"<code>average</code> is local to <code>calcAverage</code>. The main program can't use it."],
+["<code>goals</code>",0,"<code>goals</code> is an actual parameter. Its value goes <b>in</b>, but nothing is stored back in it."],
+["<code>total</code>",0,"<code>total</code> is a formal parameter, and it's local to the sub-program."]],
+explain:"The variable on the left of <code>=</code> in the call line is the one that receives the returned value."},
+{type:"mcq",ctx:"Footballers",prompt:"While <code>calcAverage</code> runs, what value does <code>count</code> hold?",code:`def calcAverage(total, count):
+    average = total / count
+    return average
+
+goals = 18
+games = 6
+avg = calcAverage(goals, games)`,opts:[
+["<code>6</code>",1,"Correct. <code>games</code> is second in the call, so its value (6) is copied into <code>count</code>."],
+["<code>18</code>",0,"18 goes into the first formal parameter, <code>total</code>."],
+["<code>3.0</code>",0,"3.0 is the value that gets returned."],
+["<code>0</code>",0,"Formal parameters start with the value passed in, not 0."]],
+explain:"In the data flow, <code>goals</code> and <code>games</code> go in, and the average comes out."},
+{type:"mcq",ctx:"Footballers",prompt:"What happens to the variable <code>average</code> after the call has finished?",code:`def calcAverage(total, count):
+    average = total / count
+    return average
+
+avg = calcAverage(18, 6)`,opts:[
+["It goes out of scope. Only its value survives, in <code>avg</code>.",1,"Correct. Local variables and formal parameters are destroyed when the sub-program ends."],
+["The main program can still use it.",0,"Try <code>print(average)</code> after the call and you'll get a NameError."],
+["It gets renamed to <code>avg</code>.",0,"Variables aren't renamed. The <b>value</b> is copied into <code>avg</code>."],
+["It keeps its value for the next call.",0,"Each call starts fresh with new local variables."]],
+explain:"This is why we return data: anything left in local variables is lost."},
+{type:"mcq",ctx:"Cinema",prompt:"What happens when this runs?",code:`def calcTicketCost(age, numTickets):
+    if age < 16:
+        cost = numTickets * 6
+    else:
+        cost = numTickets * 9
+    return cost
+
+calcTicketCost(30, 2)
+print(cost)`,opts:[
+["An execution error: <code>cost</code> isn't defined in the main program",1,"Correct. 18 is returned, but nothing catches it. <code>cost</code> only existed inside the sub-program."],
+["<code>18</code>",0,"The function returns 18, but the call doesn't store it anywhere. The fix is <code>cost = calcTicketCost(30, 2)</code>."],
+["<code>0</code>",0,"The main program never creates a <code>cost</code> variable."],
+["Nothing is printed, but there's no error",0,"<code>print(cost)</code> runs and Python can't find <code>cost</code>, so the program crashes."]],
+explain:"A returned value has to be caught by an assignment, or it's thrown away."},
+{type:"mcq",ctx:"Makeup",prompt:"The user enters <code>40</code>. What is printed?",code:`def getPrice():
+    price = float(input("Price: "))
+    return price
+
+def calcSale(price, percent):
+    return price - price * percent / 100
+
+def showResult(salePrice):
+    print("Sale price: £" + str(salePrice))
+
+cost = getPrice()
+sale = calcSale(cost, 20)
+showResult(sale)`,opts:[
+["<code>Sale price: £32.0</code>",1,"Correct. 40.0 is returned into <code>cost</code>, then passed in to <code>calcSale</code>, which returns 32.0 into <code>sale</code>. <code>sale</code> is then passed to <code>showResult</code>."],
+["<code>Sale price: £8.0</code>",0,"8.0 is the discount, but the function returns the price minus the discount."],
+["<code>Sale price: £40.0</code>",0,"<code>sale</code> holds the value returned by <code>calcSale</code>, not the original price."],
+["An error, because <code>price</code> is used in two sub-programs",0,"Each <code>price</code> is local to its own sub-program, so there's no clash."]],
+explain:"This is the input → process → output pattern, with data passed between sub-programs by the main program."},
+{type:"mcq",ctx:"Makeup",prompt:"In the program above, which sub-program has <b>no</b> formal parameters?",code:`def getPrice():
+    price = float(input("Price: "))
+    return price
+
+def calcSale(price, percent):
+    return price - price * percent / 100
+
+def showResult(salePrice):
+    print("Sale price: £" + str(salePrice))
+
+cost = getPrice()
+sale = calcSale(cost, 20)
+showResult(sale)`,opts:[
+["<code>getPrice</code>",1,"Correct. It needs no data in, because it gets its data from the user and returns it."],
+["<code>showResult</code>",0,"<code>showResult</code> has one formal parameter, <code>salePrice</code>."],
+["<code>calcSale</code>",0,"<code>calcSale</code> has two formal parameters, <code>price</code> and <code>percent</code>."],
+["They all have parameters.",0,"Look at the brackets on each def line."]],
+explain:"In a design's data flow, <code>getPrice</code> has an OUT but no IN."},
+{type:"click",target:"a",match:["sale"],ctx:"Makeup",prompt:"Click the actual parameter that's passed into <code>showResult</code>'s formal parameter <code>salePrice</code>.",code:`def getPrice():
+    price = float(input("Price: "))
+    return price
+
+def calcSale({f:price}, {f:percent}):
+    return price - price * percent / 100
+
+def showResult({f:salePrice}):
+    print("Sale price: £" + str(salePrice))
+
+{r:cost} = {n:getPrice}()
+{r:sale} = {n:calcSale}({a:cost}, {a:20})
+{n:showResult}({a:sale})`,explain:"<code>sale</code> in the last line is the actual parameter. The <code>sale</code> on the line above receives the returned value. It's the same variable, but there it isn't being passed as a parameter."}
+]}
+];
+
+const KW=new Set("def return if else elif for in while print int float str input len range round True False and or not global".split(" "));
+const ROLE_RE=/\{([fanru]):([^}]*)\}/g;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const strip=c=>c.replace(ROLE_RE,"$2");
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k){try{return JSON.parse(localStorage.getItem("pp_"+k))}catch(e){return null}},set(k,v){try{localStorage.setItem("pp_"+k,JSON.stringify(v))}catch(e){}}};
+let best=store.get("best")||{};
+let S={view:"home"};
+const app=document.getElementById("app");
+
+function hl(seg){ // syntax colour for unmarked code
+  return seg.replace(/(#.*$)|("[^"]*"|'[^']*')|([A-Za-z_]\w*)|([^#"'A-Za-z_]+)/g,(m,cm,st,id,o)=>{
+    if(cm)return `<span class="cm">${esc(cm)}</span>`;
+    if(st)return `<span class="st">${esc(st)}</span>`;
+    if(id)return KW.has(id)?`<span class="kw">${esc(id)}</span>`:esc(id);
+    return esc(o);});
+}
+function buildTokens(code){ // returns html and token list for click questions
+  code=code.replace(/def ([A-Za-z_]\w*)\(/g,"def {n:$1}(");
+  const formals=new Set([...code.matchAll(/\{f:([^}]*)\}/g)].map(m=>m[1]));
+  const toks=[];let html=[];
+  for(const line of code.split("\n")){
+    const indented=/^\s/.test(line);let out="",last=0;
+    const parts=[];line.replace(ROLE_RE,(m,r,t,i)=>{parts.push({i,len:m.length,r,t});return m});
+    const plain=s=>{ // clickable identifiers in unmarked text
+      return s.replace(/(#.*$)|("[^"]*"|'[^']*')|([A-Za-z_]\w*)|([^#"'A-Za-z_]+)/g,(m,cm,st,id,o)=>{
+        if(cm)return `<span class="cm">${esc(cm)}</span>`;
+        if(st)return `<span class="st">${esc(st)}</span>`;
+        if(id){if(KW.has(id))return `<span class="kw">${esc(id)}</span>`;
+          const role=indented&&formals.has(id)?"u":"o";const k=toks.length;toks.push({k,t:id,role});
+          return `<button class="tk" data-k="${k}" aria-pressed="false">${esc(id)}</button>`;}
+        return esc(o);});
+    };
+    for(const p of parts){out+=plain(line.slice(last,p.i));const k=toks.length;toks.push({k,t:p.t,role:p.r});
+      out+=`<button class="tk" data-k="${k}" aria-pressed="false">${esc(p.t)}</button>`;last=p.i+p.len;}
+    out+=plain(line.slice(last));html.push(out);
+  }
+  return {html:html.join("\n"),toks};
+}
+
+function home(){
+  S={view:"home"};
+  const total=LEVELS.reduce((n,l)=>n+l.qs.length,0);
+  app.innerHTML=`<h2>Choose a level</h2><p class="hint" style="margin:0 0 16px">${total} questions in ${LEVELS.length} levels. Work through them in order, or go back to any level to improve your best score.</p>
+  <div class="levels">${LEVELS.map((l,i)=>{const b=best[i];const pct=b?Math.round(100*b/l.qs.length):0;
+    return `<button class="lv" data-l="${i}"><span class="n">Level ${i+1}</span><span class="t">${esc(l.name)}</span><span class="d">${esc(l.blurb)}</span>
+    <span class="meter" aria-hidden="true"><i style="width:${pct}%"></i></span><span class="best">${b!=null?`Best: ${b} / ${l.qs.length}`:`${l.qs.length} questions`}</span></button>`}).join("")}</div>
+  <p style="margin-top:22px"><button class="btn ghost" id="sum">See my results summary</button></p>`;
+  app.querySelectorAll(".lv").forEach(b=>b.onclick=()=>start(+b.dataset.l));
+  document.getElementById("sum").onclick=summary;
+}
+function start(l){S={view:"quiz",l,order:shuffle(LEVELS[l].qs.map((_,i)=>i)),i:0,score:0};ask();}
+function ask(){
+  const lv=LEVELS[S.l],q=lv.qs[S.order[S.i]];S.q=q;S.done=false;S.sel=new Set();
+  let codeHtml,body;
+  if(q.type==="click"){const b=buildTokens(q.code);S.toks=b.toks;codeHtml=b.html;
+    body=`<p class="hint">Click to select (click again to deselect), then press Check.</p>`;}
+  else{codeHtml=q.code.split("\n").map(hl).join("\n");S.opts=shuffle(q.opts);
+    body=`<div class="opts">${S.opts.map((o,i)=>`<button class="opt" data-o="${i}"><span class="l">${"ABCD"[i]}</span><span>${o[0]}</span></button>`).join("")}</div>`;}
+  app.innerHTML=`<div class="card" id="qc"><div class="top"><span><b>Level ${S.l+1}:</b> ${esc(lv.name)}</span><span>Question ${S.i+1} of ${lv.qs.length} · Score ${S.score}</span></div>
+  <div class="top" style="margin-top:-8px"><span class="ctx">${esc(q.ctx)}</span></div>
+  <p class="prompt">${q.prompt}</p><pre class="src"><code>${codeHtml}</code></pre>${body}<div id="fb"></div>
+  <div class="btns" id="bt">${q.type==="click"?`<button class="btn" id="chk" aria-disabled="true">Check</button>`:""}<button class="btn ghost" id="quit">Back to levels</button></div></div>`;
+  document.getElementById("quit").onclick=home;
+  if(q.type==="click"){
+    app.querySelectorAll(".tk").forEach(b=>b.onclick=()=>{if(S.done)return;const k=+b.dataset.k;
+      S.sel.has(k)?S.sel.delete(k):S.sel.add(k);b.classList.toggle("sel");b.setAttribute("aria-pressed",S.sel.has(k));
+      document.getElementById("chk").setAttribute("aria-disabled",S.sel.size?"false":"true");});
+    document.getElementById("chk").onclick=()=>{if(S.sel.size&&!S.done)checkClick();};
+  }else app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(!S.done)checkMcq(+b.dataset.o);});
+}
+function why(t,q){
+  const c=`<code>${esc(t.t)}</code>`;
+  if(q.match&&t.role===q.target)return `${c} is ${q.target==="a"?"an actual":"a formal"} parameter, but it's matched to a different position. Line them up by order.`;
+  switch(t.role){
+    case "a":return `${c} is in the <b>call</b>, so it's an actual parameter.`;
+    case "f":return `${c} is on the <b>def line</b>, so it's a formal parameter.`;
+    case "n":return `${c} is the <b>name of the sub-program</b>, not a parameter.`;
+    case "r":return `${c} <b>receives the returned value</b>. It's on the left of <code>=</code>, not inside the brackets.`;
+    case "u":return q.target==="f"?`${c} is the formal parameter being <b>used</b> in the body. It's declared on the def line, so click it there.`:`${c} is used <b>inside</b> the sub-program. Actual parameters are in the call.`;
+    default:return `${c} isn't inside the brackets of a def line or a call, so it isn't a parameter.`;
+  }
+}
+function checkClick(){
+  S.done=true;const q=S.q;
+  const isT=t=>t.role===q.target&&(!q.match||q.match.includes(t.t));
+  const targets=S.toks.filter(isT);
+  const neutral=t=>!q.match&&q.target==="f"&&t.role==="u";
+  const picks=[...S.sel].map(k=>S.toks[k]);
+  const wrong=picks.filter(t=>!isT(t)&&!neutral(t)),notes=picks.filter(t=>neutral(t));
+  const missed=targets.filter(t=>!S.sel.has(t.k));
+  const ok=!wrong.length&&!missed.length;if(ok)S.score++;
+  app.querySelectorAll(".tk").forEach(b=>{const t=S.toks[+b.dataset.k];b.classList.remove("sel");b.disabled=true;
+    if(isT(t))b.classList.add(S.sel.has(t.k)?"good":"miss");else if(S.sel.has(t.k))b.classList.add(neutral(t)?"neutral":"wrong");});
+  document.getElementById("qc").classList.add("done");
+  const items=[...wrong.map(t=>why(t,q)),...missed.map(t=>`You missed <code>${esc(t.t)}</code> (shown with a dashed outline).`),...notes.map(t=>why(t,q))];
+  feedback(ok,(items.length?`<ul>${items.map(i=>`<li>${i}</li>`).join("")}</ul>`:"")+`<p>${q.explain}</p>`);
+}
+function checkMcq(i){
+  S.done=true;const o=S.opts[i],ok=!!o[1];if(ok)S.score++;
+  app.querySelectorAll(".opt").forEach((b,j)=>{b.disabled=true;if(S.opts[j][1])b.classList.add("right");if(j===i)b.classList.add("picked",ok?"x":"wrongo");});
+  feedback(ok,`<p>${o[2]}</p><p>${S.q.explain}</p>`);
+}
+function feedback(ok,html){
+  document.getElementById("fb").innerHTML=`<div class="fb ${ok?"ok":"no"}" role="status"><h3>${ok?"Correct":"Not quite"}</h3>${html}</div>`;
+  const chk=document.getElementById("chk");if(chk)chk.remove();
+  const bt=document.getElementById("bt");const last=S.i===LEVELS[S.l].qs.length-1;
+  bt.insertAdjacentHTML("afterbegin",`<button class="btn" id="nx">${last?"See my score":"Next question"}</button>`);
+  const nx=document.getElementById("nx");nx.focus({preventScroll:true});
+  nx.onclick=()=>{if(last)finish();else{S.i++;ask();window.scrollTo({top:app.offsetTop-12,behavior:"smooth"});}};
+}
+function finish(){
+  const lv=LEVELS[S.l],n=lv.qs.length;
+  if(best[S.l]==null||S.score>best[S.l]){best[S.l]=S.score;store.set("best",best);}
+  const pct=Math.round(100*S.score/n);
+  const msg=pct===100?"Perfect. You've got this level nailed.":pct>=70?"Good work. Have another go to tidy up the ones you missed.":"Worth another try. Read the feedback carefully and look at the key at the top.";
+  const nextL=S.l+1<LEVELS.length;
+  app.innerHTML=`<div class="card"><div class="top"><span><b>Level ${S.l+1}:</b> ${esc(lv.name)}</span></div>
+  <div class="big">${S.score} / ${n}</div><p>${msg}</p><p class="hint" style="margin:0 0 16px">Best on this level: ${best[S.l]} / ${n}</p>
+  <div class="btns">${nextL?`<button class="btn" id="nl">Level ${S.l+2}: ${esc(LEVELS[S.l+1].name)}</button>`:`<button class="btn" id="sm">See my results summary</button>`}
+  <button class="btn ghost" id="rt">Try again</button><button class="btn ghost" id="hm">All levels</button></div></div>`;
+  const l=S.l;
+  if(nextL)document.getElementById("nl").onclick=()=>start(l+1);else document.getElementById("sm").onclick=summary;
+  document.getElementById("rt").onclick=()=>start(l);document.getElementById("hm").onclick=home;
+}
+function summary(){
+  S={view:"summary"};const name=store.get("name")||"";
+  const tot=LEVELS.reduce((a,l,i)=>a+(best[i]||0),0),max=LEVELS.reduce((a,l)=>a+l.qs.length,0);
+  const d=new Date().toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
+  app.innerHTML=`<div class="card"><h2>Results summary</h2>
+  <p><label for="nm"><b>Your name</b></label><br><input type="text" id="nm" value="${esc(name)}" autocomplete="name"></p>
+  <table><thead><tr><th>Level</th><th class="r">Best score</th></tr></thead><tbody>
+  ${LEVELS.map((l,i)=>`<tr><td>${i+1}. ${esc(l.name)}</td><td class="r">${best[i]!=null?`${best[i]} / ${l.qs.length}`:"Not tried"}</td></tr>`).join("")}
+  <tr><td><b>Total</b></td><td class="r"><b>${tot} / ${max}</b></td></tr></tbody></table>
+  <p class="hint">${esc(d)}. Show this screen to your teacher, or screenshot it as your exit pass.</p>
+  <div class="btns"><button class="btn" id="hm">Back to levels</button><button class="btn ghost" id="rs">Reset my scores</button></div>
+  <div id="cf"></div></div>`;
+  document.getElementById("nm").oninput=e=>store.set("name",e.target.value);
+  document.getElementById("hm").onclick=home;
+  document.getElementById("rs").onclick=()=>{document.getElementById("cf").innerHTML=`<p style="margin-top:14px">Reset all your best scores? <button class="btn" id="yes">Yes, reset</button></p>`;
+    document.getElementById("yes").onclick=()=>{best={};store.set("best",best);summary();};};
+}
+home();
+}
+</script>
+</body>
+</html>
